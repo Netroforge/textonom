@@ -245,10 +245,11 @@ notarization so new users see fewer security warnings during installation.
 [![Open Collective](https://img.shields.io/badge/Open%20Collective-contribute-7FADF2?style=for-the-badge&logo=opencollective)](https://opencollective.com/netroforge)
 [![Patreon](https://img.shields.io/badge/Patreon-support-FF424D?style=for-the-badge&logo=patreon)](https://patreon.com/Netroforge)
 
-Release automation is ready to use signing credentials from GitHub Actions secrets:
+Release automation is ready to use signing credentials from GitHub Actions secrets (macOS secrets
+belong to the `macos-signing` environment):
 `MAC_CSC_LINK` (base64 Developer ID Application `.p12`), `MAC_CSC_KEY_PASSWORD`, `WIN_CSC_LINK`,
 and `WIN_CSC_KEY_PASSWORD`. For Apple notarization, set either an App Store Connect API key
-(`APPLE_API_KEY` with the `.p8` contents, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER`) or an Apple ID
+(`APPLE_API_KEY_P8` with the `.p8` contents, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER`) or an Apple ID
 (`APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`).
 
 Until a Developer ID certificate is configured, macOS builds are ad-hoc signed. They are not

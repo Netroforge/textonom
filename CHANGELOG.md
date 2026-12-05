@@ -14,7 +14,8 @@ All notable changes to this project will be documented in this file.
 - Added a signature check to the macOS release job and a pull request workflow that builds,
   verifies, and launches the ad-hoc signed app.
 - Added App Store Connect API key (`.p8`) support for macOS notarization alongside Apple ID
-  credentials.
+  credentials. macOS signing secrets now live in the `macos-signing` environment and are only
+  exposed to the packaging step, not to dependency installation.
 
 ### Dependencies
 
