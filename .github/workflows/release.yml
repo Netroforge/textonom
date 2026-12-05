@@ -107,14 +107,46 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          # GitHub exposes missing secrets as empty strings. electron-builder treats
-          # an empty CSC_LINK as the current directory, so remove signing variables
-          # entirely until a certificate is configured.
+          # GitHub exposes missing secrets as empty strings. Drop empty values so
+          # electron-builder does not treat them as configured credentials.
+          for name in CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID; do
+            if [[ -z "${!name:-}" ]]; then
+              unset "$name"
+            fi
+          done
+
+          mac_sign_args=()
           if [[ -z "${CSC_LINK:-}" ]]; then
-            unset CSC_LINK CSC_KEY_PASSWORD
+            # Without a Developer ID certificate electron-builder skips signing
+            # entirely. Unsigned arm64 apps are reported by macOS as "damaged",
+            # so fall back to an ad-hoc signature (no notarization possible).
+            echo "::warning::MAC_CSC_LINK is not set: publishing an ad-hoc signed, non-notarized macOS build."
+            unset APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID
+            export CSC_IDENTITY_AUTO_DISCOVERY=false
+            mac_sign_args=(-c.mac.identity=-)
+          elif [[ -z "${APPLE_ID:-}" || -z "${APPLE_APP_SPECIFIC_PASSWORD:-}" || -z "${APPLE_TEAM_ID:-}" ]]; then
+            echo "::warning::Apple notarization secrets are incomplete: the macOS build will be signed but not notarized."
+            unset APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID
           fi
+
           npm install
-          npm run publish:mac
+          npm run build
+          npx electron-builder --mac --publish always ${mac_sign_args[@]+"${mac_sign_args[@]}"}
+
+      - name: Verify macOS code signature
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apps=(dist/mac*/Textonom.app)
+          if (( ${#apps[@]} == 0 )); then
+            echo "No Textonom.app found under dist/" >&2
+            exit 1
+          fi
+          for app in "${apps[@]}"; do
+            echo "Verifying $app"
+            codesign --verify --deep --strict --verbose=2 "$app"
+            codesign --display --verbose=2 "$app" 2>&1 | grep -E '^(Identifier|Authority|TeamIdentifier|Signature)=' || true
+          done
 
   build-and-publish-win:
     needs: prepare-release

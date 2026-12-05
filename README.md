@@ -249,6 +249,10 @@ Release automation is ready to use signing credentials from GitHub Actions secre
 `MAC_CSC_LINK`, `MAC_CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`,
 `APPLE_TEAM_ID`, `WIN_CSC_LINK`, and `WIN_CSC_KEY_PASSWORD`.
 
+Until a Developer ID certificate is configured, macOS builds are ad-hoc signed. They are not
+notarized, so on first launch macOS asks for confirmation: open **System Settings → Privacy &
+Security** and click **Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/Textonom.app`.
+
 ## License
 
 This project is licensed under the Apache License 2.0 - see the LICENSE file for details.

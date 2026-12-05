@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixes
+
+- Fixed macOS builds being reported as "damaged" on Apple Silicon: when no Developer ID certificate
+  is configured the release now publishes an ad-hoc signed app instead of an unsigned one.
+- Enabled the hardened runtime with explicit entitlements so Developer ID signing and notarization
+  work as soon as the Apple secrets are added; incomplete notarization secrets no longer break the
+  build.
+- Added a signature check to the macOS release job and a pull request workflow that builds,
+  verifies, and launches the ad-hoc signed app.
+
 ## [1.8.0] - 2026-07-28
 
 ### Features
