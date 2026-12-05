@@ -13,6 +13,17 @@ All notable changes to this project will be documented in this file.
   build.
 - Added a signature check to the macOS release job and a pull request workflow that builds,
   verifies, and launches the ad-hoc signed app.
+- Added App Store Connect API key (`.p8`) support for macOS notarization alongside Apple ID
+  credentials.
+
+### Dependencies
+
+- Updated Electron from 42 to 45, electron-builder to 26.18, electron-vite to 6, Vite to 8,
+  Vitest to 5, Pinia to 4, jsonpath-plus to 11, @peculiar/x509 to 3, happy-dom to 21, and all
+  other dependencies to their latest minor and patch releases.
+- Raised the `undici` and `js-yaml` overrides to patched releases; the production dependency audit
+  reports no known vulnerabilities.
+- Updated `actions/setup-node` to v7 in CI workflows.
 
 ## [1.8.0] - 2026-07-28
 
