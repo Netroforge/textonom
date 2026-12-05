@@ -4,15 +4,7 @@ import { TransformationParamValues } from '../../types/transformation'
 
 // Define SQL dialect type based on sql-formatter's supported dialects
 type SqlDialect =
-  | 'sql'
-  | 'mysql'
-  | 'postgresql'
-  | 'tsql'
-  | 'plsql'
-  | 'sqlite'
-  | 'bigquery'
-  | 'redshift'
-  | 'spark'
+  'sql' | 'mysql' | 'postgresql' | 'tsql' | 'plsql' | 'sqlite' | 'bigquery' | 'redshift' | 'spark'
 
 /**
  * Formats SQL queries with proper indentation and syntax

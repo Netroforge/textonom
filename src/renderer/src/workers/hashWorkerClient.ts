@@ -18,8 +18,7 @@ type Pbkdf2Request = {
 type WorkerRequest = BcryptRequest | Pbkdf2Request
 
 type WorkerResponse =
-  | { id: number; ok: true; result: string }
-  | { id: number; ok: false; error: string }
+  { id: number; ok: true; result: string } | { id: number; ok: false; error: string }
 
 let worker: Worker | null = null
 let nextId = 1

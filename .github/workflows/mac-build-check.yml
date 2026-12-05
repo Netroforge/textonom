@@ -1,0 +1,62 @@
+name: macOS Build Check
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'electron-builder.yml'
+      - 'build/**'
+      - 'src/main/**'
+      - 'src/preload/**'
+      - '.github/workflows/release.yml'
+      - '.github/workflows/mac-build-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  mac-ad-hoc-signature:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Installing Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Build ad-hoc signed app
+        env:
+          # No secrets are used here: this only checks the ad-hoc fallback that
+          # the release workflow uses when no Developer ID certificate exists.
+          CSC_FOR_PULL_REQUEST: 'true'
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm install
+          npm run build
+          npx electron-builder --mac dir --arm64 --publish never -c.mac.identity=-
+
+      - name: Verify code signature
+        run: |
+          set -euo pipefail
+          app=dist/mac-arm64/Textonom.app
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign --display --verbose=2 "$app"
+
+      - name: Smoke-test app launch
+        run: |
+          set -euo pipefail
+          app=dist/mac-arm64/Textonom.app
+          "$app/Contents/MacOS/Textonom" > launch.log 2>&1 &
+          pid=$!
+          sleep 15
+          if ! kill -0 "$pid" 2>/dev/null; then
+            echo "Textonom exited during startup:" >&2
+            cat launch.log >&2
+            exit 1
+          fi
+          kill "$pid" || true
+          echo "Textonom started and kept running for 15 seconds."

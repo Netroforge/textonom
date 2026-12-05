@@ -16,12 +16,12 @@ const jsonPathQuery: TransformationFunction = async (
   }
 
   try {
-    const matches = JSONPath<unknown[]>({
+    const matches = JSONPath({
       path,
       json: json as null | boolean | number | string | object | unknown[],
       eval: 'safe',
       wrap: true
-    })
+    }) as unknown as unknown[]
     return JSON.stringify(
       {
         path,

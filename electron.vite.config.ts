@@ -18,13 +18,6 @@ export default defineConfig({
     plugins: [vue()],
     worker: {
       format: 'es'
-    },
-    build: {
-      rollupOptions: {
-        output: {
-          manualChunks: {}
-        }
-      }
     }
   }
 })
