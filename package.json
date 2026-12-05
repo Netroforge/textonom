@@ -1,6 +1,6 @@
 {
   "name": "textonom",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": "A private desktop toolkit with 127 local text transformations and Smart Paste",
   "main": "./out/main/index.js",
   "desktopName": "Textonom",
